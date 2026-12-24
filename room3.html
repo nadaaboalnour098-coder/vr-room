@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Complete Virtual Room with Window & Bookshelf</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<style>body{margin:0}#panel{position:fixed;z-index:9999;top:8px;left:8px;right:8px;background:#172b39;color:#fff;padding:8px;border-radius:8px;font:14px sans-serif}button{padding:10px;margin:2px}</style>
+</head>
+<body>
+<div id="panel"><span id="design"><button onclick="paint('.seat','#8E4A3B')">Terracotta Chair</button><button onclick="paint('.seat','#1F6F9F')">Blue Chair</button><button onclick="layout(1)">Layout A</button><button onclick="layout(2)">Layout B</button><button onclick="paint('.wall','#EFE9DF')">Beige Wall</button><button onclick="paint('.wall','#8A9A86')">Green Wall</button><button onclick="resetRoom()">Reset</button></span><button id="enter">Enter VR</button><button id="exit" hidden>Exit VR</button><button id="reset" hidden>Recenter</button> <span id="status"></span></div>
+  <a-scene vr-mode-ui="enabled: false" background="color: #DCE6EE">
+    <!-- Lighting -->
+    <a-light type="ambient" intensity="0.85"></a-light>
+    <a-light type="directional" position="2 4 1" intensity="0.75"></a-light>
+
+    <!-- Floor (Width 5, Depth 4, centered at Z = -2) -->
+    <a-box position="0 -0.05 -2" width="5" height="0.1" depth="4" color="#B89B7A"></a-box>
+
+    <!-- Ceiling (Height = 3, centered at Y = 3.05) -->
+    <a-box position="0 3.05 -2" width="5.2" height="0.1" depth="4.2" color="#F6F2EC"></a-box>
+
+    <!-- Back Wall (Z = -4) -->
+    <a-box position="0 1.5 -4" width="5" height="3" depth="0.1" class="wall" color="#EFE9DF"></a-box>
+
+    <!-- Right Wall (X = 2.5) -->
+    <a-box position="2.5 1.5 -2" width="0.1" height="3" depth="4" color="#D6CEC2"></a-box>
+
+    <!-- Left Wall with Window Opening (X = -2.5, Depth = 4 from Z = -4 to 0) -->
+    <!-- Window opening spans Z from -2.8 to -1.2 (width = 1.6) and Y from 1.0 to 2.2 (height = 1.2) -->
+    <!-- Lower wall below window (Y: 0 to 1.0) -->
+    <a-box position="-2.5 0.5 -2" width="0.1" height="1.0" depth="4" color="#D6CEC2"></a-box>
+    <!-- Upper wall above window (Y: 2.2 to 3.0) -->
+    <a-box position="-2.5 2.6 -2" width="0.1" height="0.8" depth="4" color="#D6CEC2"></a-box>
+    <!-- Back wall segment beside window (Z: -4.0 to -2.8, length = 1.2) -->
+    <a-box position="-2.5 1.6 -3.4" width="0.1" height="1.2" depth="1.2" color="#D6CEC2"></a-box>
+    <!-- Front wall segment beside window (Z: -1.2 to 0.0, length = 1.2) -->
+    <a-box position="-2.5 1.6 -0.6" width="0.1" height="1.2" depth="1.2" color="#D6CEC2"></a-box>
+
+    <!-- Simple Window Frame & Glass Pane -->
+    <a-box position="-2.5 1.6 -2.8" width="0.14" height="1.2" depth="0.06" color="#5C4033"></a-box>
+    <a-box position="-2.5 1.6 -1.2" width="0.14" height="1.2" depth="0.06" color="#5C4033"></a-box>
+    <a-box position="-2.5 2.2 -2" width="0.14" height="0.06" depth="1.66" color="#5C4033"></a-box>
+    <a-box position="-2.5 1.0 -2" width="0.14" height="0.06" depth="1.66" color="#5C4033"></a-box>
+    <a-box position="-2.5 1.6 -2" width="0.02" height="1.14" depth="1.54" color="#B7D7E8" opacity="0.35" transparent="true"></a-box>
+
+    <!-- Front Wall with Door Opening (Z = 0) -->
+    <a-box position="-1.7 1.5 0" width="1.6" height="3" depth="0.1" color="#D6CEC2"></a-box>
+    <a-box position="1.7 1.5 0" width="1.6" height="3" depth="0.1" color="#D6CEC2"></a-box>
+    <a-box position="0 2.6 0" width="1.8" height="0.8" depth="0.1" color="#D6CEC2"></a-box>
+
+    <!-- Rug on the floor -->
+    <a-box position="0 0.01 -2.1" width="2.8" height="0.02" depth="2.1" color="#DFD5C5"></a-box>
+
+    <!-- Chair Group -->
+    <a-entity id="chair" position="0.85 0.02 -2.1" rotation="0 -30 0">
+      <a-box position="0 0.5 0" width="1" height="0.1" depth="1" class="seat" color="#8E4A3B"></a-box>
+      <a-box position="0 1 -0.45" width="1" height="1" depth="0.1" class="seat" color="#8E4A3B"></a-box>
+      <a-box position="-0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#4A3525"></a-box>
+      <a-box position="0.4 0.25 -0.4" width="0.1" height="0.5" depth="0.1" color="#4A3525"></a-box>
+      <a-box position="-0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#4A3525"></a-box>
+      <a-box position="0.4 0.25 0.4" width="0.1" height="0.5" depth="0.1" color="#4A3525"></a-box>
+    </a-entity>
+
+    <!-- Side Table Group -->
+    <a-entity id="side-table" position="-1.15 0.02 -2.4">
+      <a-box position="0 0.45 0" width="0.7" height="0.06" depth="0.7" color="#5C4033"></a-box>
+      <a-box position="-0.28 0.22 -0.28" width="0.06" height="0.44" depth="0.06" color="#3B281E"></a-box>
+      <a-box position="0.28 0.22 -0.28" width="0.06" height="0.44" depth="0.06" color="#3B281E"></a-box>
+      <a-box position="-0.28 0.22 0.28" width="0.06" height="0.44" depth="0.06" color="#3B281E"></a-box>
+      <a-box position="0.28 0.22 0.28" width="0.06" height="0.44" depth="0.06" color="#3B281E"></a-box>
+    </a-entity>
+
+    <!-- Bookshelf Group near Right Wall -->
+    <a-entity id="bookshelf" position="2.15 0.02 -2.5" rotation="0 -90 0">
+      <!-- Left and Right Side Panels -->
+      <a-box position="-0.55 0.75 0" width="0.05" height="1.5" depth="0.35" color="#5C4033"></a-box>
+      <a-box position="0.55 0.75 0" width="0.05" height="1.5" depth="0.35" color="#5C4033"></a-box>
+      <!-- Bottom, Middle, and Top Shelves -->
+      <a-box position="0 0.08 0" width="1.15" height="0.05" depth="0.35" color="#6E4F3A"></a-box>
+      <a-box position="0 0.55 0" width="1.15" height="0.05" depth="0.35" color="#6E4F3A"></a-box>
+      <a-box position="0 1.02 0" width="1.15" height="0.05" depth="0.35" color="#6E4F3A"></a-box>
+      <a-box position="0 1.48 0" width="1.15" height="0.05" depth="0.35" color="#6E4F3A"></a-box>
+      <!-- Sample Books on Middle Shelf -->
+      <a-box position="-0.32 0.69 0" width="0.06" height="0.24" depth="0.2" color="#8E4A3B"></a-box>
+      <a-box position="-0.24 0.68 0" width="0.06" height="0.22" depth="0.2" color="#3A5A6B"></a-box>
+      <a-box position="-0.16 0.70 0" width="0.06" height="0.26" depth="0.2" color="#C49A45"></a-box>
+    </a-entity>
+
+    <!-- Console & TV Panel on Back Wall -->
+    <a-entity id="media-wall" position="0 0.02 -3.75">
+      <a-box position="0 0.25 0" width="2.2" height="0.5" depth="0.45" color="#6E4F3A"></a-box>
+      <a-box position="0 1.45 -0.15" width="1.8" height="1.05" depth="0.06" color="#2E2A27"></a-box>
+    </a-entity>
+
+    <!-- Camera -->
+    <a-camera id="view" position="0 1.6 -0.6" look-controls="magicWindowTrackingEnabled: false" wasd-controls="acceleration: 18"></a-camera>
+  </a-scene>
+<script>
+function paint(sel,c){document.querySelectorAll(sel).forEach(e=>e.setAttribute('color',c));}
+function place(id,x,z,r){const e=document.getElementById(id);e.setAttribute('position',{x,y:0.02,z});e.setAttribute('rotation',{x:0,y:r,z:0});}
+function layout(n){if(n===1){place('chair',0.85,-2.1,-30);place('side-table',-1.15,-2.4,0);}else{place('chair',-0.85,-2.1,30);place('side-table',1.15,-2.4,0);}}
+function resetRoom(){paint('.seat','#8E4A3B');paint('.wall','#EFE9DF');layout(1);}
+const $=s=>document.querySelector(s);
+const scene=$('a-scene'),view=$('#view'),enter=$('#enter'),exit=$('#exit'),reset=$('#reset'),status=$('#status');
+function init(){
+const T=AFRAME.THREE,renderer=scene.renderer,stereo=new T.StereoCamera();
+stereo.eyeSep=0.064;stereo.aspect=0.5;
+const original=renderer.render.bind(renderer),size=new T.Vector2();
+let active=false,saved,raw=null,reference=null;
+const euler=new T.Euler(),q=new T.Quaternion(),z=new T.Vector3(0,0,1),fix=new T.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),rad=T.MathUtils.degToRad;
+function orientation(e){
+ if(e.alpha==null||e.beta==null||e.gamma==null)return;
+ const angle=screen.orientation?.angle ?? window.orientation ?? 0;
+ euler.set(rad(e.beta),rad(e.alpha),-rad(e.gamma),'YXZ');
+ raw=new T.Quaternion().setFromEuler(euler).multiply(fix).multiply(q.setFromAxisAngle(z,-rad(angle)));
+ if(!reference){reference=raw.clone();status.textContent='Tracking active';}
+ view.object3D.quaternion.copy(saved).multiply(reference.clone().invert().multiply(raw));
+}
+renderer.render=function(world,camera){
+ if(!active||camera!==scene.camera)return original(world,camera);
+ camera.updateMatrixWorld(true);stereo.update(camera);
+ renderer.getSize(size);const w=Math.floor(size.x/2),h=size.y;
+ renderer.setScissorTest(true);
+ renderer.setViewport(0,0,w,h);renderer.setScissor(0,0,w,h);original(world,stereo.cameraL);
+ renderer.setViewport(w,0,size.x-w,h);renderer.setScissor(w,0,size.x-w,h);original(world,stereo.cameraR);
+ renderer.setScissorTest(false);renderer.setViewport(0,0,size.x,h);
+};
+function mode(on){
+ active=on;$('#design').hidden=on;enter.hidden=on;exit.hidden=!on;reset.hidden=!on;
+ view.setAttribute('look-controls','enabled',!on);view.setAttribute('wasd-controls','enabled',!on);
+}
+enter.onclick=async()=>{
+ if(!window.isSecureContext){status.textContent='Use HTTPS for sensors';return;}
+ if(!window.DeviceOrientationEvent){status.textContent='Orientation unavailable';return;}
+ try{if(typeof DeviceOrientationEvent.requestPermission==='function'&&await DeviceOrientationEvent.requestPermission()!=='granted'){status.textContent='Permission denied';return;}}catch(e){status.textContent='Sensor permission failed';return;}
+ saved=view.object3D.quaternion.clone();reference=raw=null;mode(true);
+ status.textContent='Waiting for sensor data; hold phone horizontally';
+ window.addEventListener('deviceorientation',orientation);
+};
+reset.onclick=()=>{if(raw)reference=raw.clone();};
+exit.onclick=()=>{window.removeEventListener('deviceorientation',orientation);view.object3D.quaternion.copy(saved);mode(false);status.textContent='Normal view';};
+}
+if(scene.hasLoaded)init();else scene.addEventListener('loaded',init);
+</script>
+</body>
+</html>
